@@ -4,10 +4,11 @@
 用法：python3 tools/gen_pages.py
 演出資料與更新日期一律讀自 index.html 的 CONCERTS 與 UPDATED，改資料只要改 index.html 再重跑。
 """
-import os, re, sys, html
+import os, re, sys, html, json
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "演唱會搶票日曆提醒"
+BASE = "https://t.letsfei.com/"
 
 src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
 UPDATED = re.search(r'var UPDATED = "([^"]+)"', src).group(1)
@@ -56,11 +57,18 @@ FOOT = [("首頁", ""), ("使用手冊", "guide/"), ("專欄", "articles/"), ("�
         ("防詐騙聲明", "anti-fraud/"), ("資料來源與更新時間", "sources/")]
 
 
-def page(path, title, desc, body, current=None):
+def page(path, title, desc, body, current=None, ld=None, og_type="website"):
     depth = path.count("/")
     up = "../" * depth
     nav = "".join('<a href="%s%s"%s>%s</a>' % (up, h, ' aria-current="page"' if h == current else "", t) for t, h in NAV)
     foot = "".join('<a href="%s%s">%s</a>' % (up, h, t) for t, h in FOOT)
+    url = BASE + path
+    crumbs = [{"@type": "ListItem", "position": 1, "name": "首頁", "item": BASE}]
+    if path.startswith("articles/") and path != "articles/":
+        crumbs.append({"@type": "ListItem", "position": 2, "name": "專欄", "item": BASE + "articles/"})
+    crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1, "name": title, "item": url})
+    graph = [{"@type": "BreadcrumbList", "itemListElement": crumbs}] + (ld or [])
+    ldjson = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
     doc = f"""<!doctype html>
 <html lang="zh-TW">
 <head>
@@ -72,6 +80,12 @@ def page(path, title, desc, body, current=None):
 <meta property="og:title" content="{title}｜{SITE}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:locale" content="zh_TW">
+<meta property="og:type" content="{og_type}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{url}">
+<script type="application/ld+json">{ldjson}</script>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="{up}assets/pages.css">
 </head>
@@ -215,7 +229,14 @@ article = f"""
 <p class="meta" style="margin-top:20px">資料來源：各場次之主辦單位公告與官方售票平台頁面（拓元售票、寬宏售票、Ticket Plus 遠大售票、KKTIX、ibon 售票），以及 NOWnews 等媒體報導；完整清單見<a href="../../sources/">資料來源與更新時間</a>。本文僅為工具介紹與資訊整理，售票資訊以官方公告為準。</p>
 """
 page("articles/concert-ticket-reminder/", "搶票只差一分鐘？我把台灣演唱會開賣時間整理成一個提醒工具",
-     "介紹演唱會搶票日曆提醒：集中查看台灣演唱會開賣時間、倒數、.ics 日曆提醒、官方購票連結與跨縣市住宿規劃。", article, current="articles/")
+     "介紹演唱會搶票日曆提醒：集中查看台灣演唱會開賣時間、倒數、.ics 日曆提醒、官方購票連結與跨縣市住宿規劃。", article, current="articles/",
+     og_type="article",
+     ld=[{"@type": "Article", "headline": "搶票只差一分鐘？我把台灣演唱會開賣時間整理成一個提醒工具",
+          "description": "介紹演唱會搶票日曆提醒：集中查看台灣演唱會開賣時間、倒數、.ics 日曆提醒、官方購票連結與跨縣市住宿規劃。",
+          "datePublished": "2026-12-15", "dateModified": "2026-12-27", "inLanguage": "zh-TW",
+          "image": BASE + "assets/og.jpg", "mainEntityOfPage": BASE + "articles/concert-ticket-reminder/",
+          "author": {"@type": "Organization", "name": SITE, "url": BASE},
+          "publisher": {"@type": "Organization", "name": SITE, "url": BASE}}])
 
 page("articles/", "專欄", "演唱會搶票日曆提醒專欄：工具介紹、搶票準備、場館與跨縣市行程攻略。", """
 <h1>專欄</h1>
