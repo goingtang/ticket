@@ -80,7 +80,7 @@ for c in concerts:
             f"票價：{c['price']}",
             f"平台：{c['platform']}",
             f"官方連結：{c['url'] or '尚未公布'}",
-            f"詳情：{SITE_URL}#concert-{c['id']}",
+            f"詳情：{SITE_URL}concert/{c['id']}/",
             f"資料更新 {UPDATED}，以官方公告為準。",
         ])
         lines += ["BEGIN:VEVENT", f"UID:{c['id']}-{kind}@t.letsfei.com", f"DTSTAMP:{stamp}",
@@ -88,7 +88,7 @@ for c in concerts:
                   "SUMMARY:" + esc(f"【{tag}】{c['artist']}｜{c['platform']}"),
                   "DESCRIPTION:" + esc(desc),
                   "LOCATION:" + esc(c["platform"]),
-                  "URL:" + (c["url"] or f"{SITE_URL}#concert-{c['id']}"),
+                  "URL:" + (c["url"] or f"{SITE_URL}concert/{c['id']}/"),
                   "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(f"{c['artist']} 明天{tag}"), "TRIGGER:-P1D", "END:VALARM",
                   "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(f"{c['artist']} 10 分鐘後{tag}"), "TRIGGER:-PT10M", "END:VALARM",
                   "END:VEVENT"]

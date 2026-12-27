@@ -24,5 +24,11 @@ table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{padding:10px 12
 .post{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;text-decoration:none;color:var(--ink)}
 .post:hover{border-color:var(--accent2)}.post b{font-size:1.15rem}.post span{color:var(--muted);display:block;font-size:.93rem}
 .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:800;padding:10px 18px;border-radius:999px}
+.badge{display:inline-block;font-size:.82rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--ink);vertical-align:middle}
+.badge.onsale{background:color-mix(in srgb,var(--ok) 25%,var(--card))}.badge.upcoming{background:color-mix(in srgb,var(--accent2) 30%,var(--card))}
+.badge.soldout,.badge.partial{background:color-mix(in srgb,var(--accent) 25%,var(--card))}.badge.cancelled{background:var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.kv th{width:7.5em}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.9rem}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:10px}footer a{color:var(--muted)}

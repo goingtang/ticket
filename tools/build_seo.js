@@ -12,46 +12,23 @@ const CONCERTS = Function('"use strict";return ' + html.match(/var CONCERTS = (\
 const UPDATED = html.match(/var UPDATED = "([^"]+)"/)[1];
 const isoDate = UPDATED.replace(/\//g, "-");
 
-const AVAIL = { onsale: "InStock", partial: "LimitedAvailability", soldout: "SoldOut", upcoming: "PreOrder" };
-const events = CONCERTS.filter(c => c.showISO).map(c => {
-  const ev = {
-    "@type": "MusicEvent",
-    "@id": BASE + "#concert-" + c.id,
-    name: c.title,
-    startDate: c.showISO,
-    eventStatus: "https://schema.org/" + (c.status === "cancelled" ? "EventCancelled" : "EventScheduled"),
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: { "@type": "Place", name: c.venue,
-      address: { "@type": "PostalAddress", addressLocality: c.city, addressCountry: "TW" } },
-    performer: { "@type": "MusicGroup", name: c.artist }, // schema.org：MusicGroup 也可指個人音樂人
-    image: [BASE + "assets/og.jpg"],
-    description: `${c.artist}｜${c.dateLabel}｜${c.venue}。售票：${c.saleLabel}。票價：${c.price}。資料更新 ${UPDATED}，以官方公告為準。`,
-    url: BASE + "?concert=" + c.id,
-  };
-  if (c.status !== "cancelled" && c.url && c.minPrice) {
-    ev.offers = { "@type": "AggregateOffer", url: c.url, priceCurrency: "TWD", lowPrice: c.minPrice };
-    // 「即將開賣」但開賣時間已過、尚無官方結果時，不標示庫存狀態，避免誤導
-    const stalePre = c.status === "upcoming" && c.saleISO && new Date(c.saleISO) < new Date();
-    if (AVAIL[c.status] && !stalePre) ev.offers.availability = "https://schema.org/" + AVAIL[c.status];
-    if (c.saleISO) ev.offers.validFrom = c.saleISO;
-  }
-  return ev;
-});
 const website = { "@type": "WebSite", "@id": BASE + "#website", name: SITE, url: BASE, inLanguage: "zh-TW",
   description: "台灣演唱會售票時間、倒數提醒與官方購票連結整理" };
+// 每場的 MusicEvent 放在各自的單場頁（tools/gen_pages.py 產生），首頁只列清單
+const ordered = CONCERTS.slice().sort((a, b) => (a.showISO || "9999").localeCompare(b.showISO || "9999"));
 const list = { "@type": "ItemList", name: "台灣演唱會開賣時間", dateModified: isoDate,
-  itemListElement: events.map((e, i) => ({ "@type": "ListItem", position: i + 1, item: { "@id": e["@id"] } })) };
-const json = JSON.stringify({ "@context": "https://schema.org", "@graph": [website, list, ...events] }).replace(/<\//g, "<\\/");
+  itemListElement: ordered.map((c, i) => ({ "@type": "ListItem", position: i + 1, url: BASE + "concert/" + c.id + "/" })) };
+const json = JSON.stringify({ "@context": "https://schema.org", "@graph": [website, list] }).replace(/<\//g, "<\\/");
 const block = `<!-- LD:BEGIN（由 tools/build_seo.js 產生，請勿手改） -->\n<script type="application/ld+json">${json}</script>\n<!-- LD:END -->`;
 const re = /<!-- LD:BEGIN[\s\S]*?<!-- LD:END -->|<script type="application\/ld\+json">\{"@context":"https:\/\/schema.org","@type":"WebSite"[^\n]*<\/script>/;
 if (!re.test(html)) throw new Error("找不到 JSON-LD 插入位置");
 html = html.replace(re, block);
 fs.writeFileSync(file, html);
 
-const pages = ["", "guide/", "articles/", "articles/concert-ticket-reminder/", "sources/", "privacy/", "terms/", "disclaimer/", "anti-fraud/"];
+const pages = ["", "concert/", ...ordered.map(c => "concert/" + c.id + "/"), "guide/", "articles/", "articles/concert-ticket-reminder/", "sources/", "privacy/", "terms/", "disclaimer/", "anti-fraud/"];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   pages.filter(p => fs.existsSync(path.join(ROOT, p, "index.html")))
     .map(p => `  <url><loc>${BASE}${p}</loc><lastmod>${isoDate}</lastmod></url>`).join("\n") + "\n</urlset>\n";
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), sitemap);
 fs.writeFileSync(path.join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
-console.log(`JSON-LD: ${events.length} events, sitemap: ${sitemap.split("<url>").length - 1} urls`);
+console.log(`JSON-LD: ItemList ${ordered.length}, sitemap: ${sitemap.split("<url>").length - 1} urls`);

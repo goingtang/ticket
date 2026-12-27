@@ -19,6 +19,6 @@
    node tools/build_seo.js
    ```
 
-3. 一起提交 `index.html`、各子頁面、`calendar.ics`、`sitemap.xml` 與 `robots.txt`。
+3. 一起提交 `index.html`、各子頁面（含 `concert/` 單場頁）、`calendar.ics`、`sitemap.xml` 與 `robots.txt`。
 
 訂閱網址：`webcal://t.letsfei.com/calendar.ics`（日曆 App 約每 6 小時同步一次）。

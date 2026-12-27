@@ -12,14 +12,15 @@ BASE = "https://t.letsfei.com/"
 
 src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
 UPDATED = re.search(r'var UPDATED = "([^"]+)"', src).group(1)
-concerts = []
-for line in src.splitlines():
-    if not line.startswith('{id:"') or "artist:" not in line:
-        continue
-    def f(k):
-        m = re.search(k + r':"((?:[^"\\]|\\.)*)"', line)
-        return m.group(1) if m else ""
-    concerts.append({k: f(k) for k in ["id", "artist", "city", "venue", "platform", "url", "status", "source", "sourceUrl", "saleLabel"]})
+import subprocess
+_js = re.search(r"var CONCERTS = (\[[\s\S]*?\n\]);", src).group(1)
+_raw = json.loads(subprocess.run(["node", "-e", "process.stdout.write(JSON.stringify(" + _js + "))"],
+                                 capture_output=True, text=True, check=True).stdout)
+concerts = [{k: ("" if v is None else v) for k, v in c.items()} for c in _raw]
+for c in concerts:
+    for k in ["id", "artist", "title", "dateLabel", "showISO", "city", "venue", "saleLabel", "saleISO", "price", "minPrice",
+              "platform", "url", "status", "note", "source", "sourceUrl", "statusLabel", "releaseISO", "releaseLabel"]:
+        c.setdefault(k, "")
 
 CSS = """:root{--bg:#0d1020;--bg2:#151936;--card:#1b2044;--card2:#23295a;--ink:#f5f3ff;--muted:#b9bce0;--line:#343a6e;--accent:#ff5a5f;--accent2:#ffb347;--violet:#8b7cff;--ok:#3ddc97;--warn:#ffd166;--radius:18px}
 @media(prefers-color-scheme:light){:root{--bg:#f4f4fb;--bg2:#eceafd;--card:#fff;--card2:#f0efff;--ink:#191c3a;--muted:#5a5e85;--line:#d9d7f2}}
@@ -47,12 +48,18 @@ table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{padding:10px 12
 .post{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;text-decoration:none;color:var(--ink)}
 .post:hover{border-color:var(--accent2)}.post b{font-size:1.15rem}.post span{color:var(--muted);display:block;font-size:.93rem}
 .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:800;padding:10px 18px;border-radius:999px}
+.badge{display:inline-block;font-size:.82rem;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--ink);vertical-align:middle}
+.badge.onsale{background:color-mix(in srgb,var(--ok) 25%,var(--card))}.badge.upcoming{background:color-mix(in srgb,var(--accent2) 30%,var(--card))}
+.badge.soldout,.badge.partial{background:color-mix(in srgb,var(--accent) 25%,var(--card))}.badge.cancelled{background:var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.kv th{width:7.5em}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.9rem}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:10px}footer a{color:var(--muted)}
 """
 
-NAV = [("首頁", ""), ("使用手冊", "guide/"), ("專欄", "articles/"), ("資料來源", "sources/")]
-FOOT = [("首頁", ""), ("使用手冊", "guide/"), ("專欄", "articles/"), ("隱私權政策", "privacy/"),
+NAV = [("首頁", ""), ("演唱會一覽", "concert/"), ("使用手冊", "guide/"), ("專欄", "articles/"), ("資料來源", "sources/")]
+FOOT = [("首頁", ""), ("演唱會一覽", "concert/"), ("使用手冊", "guide/"), ("專欄", "articles/"), ("隱私權政策", "privacy/"),
         ("服務條款與著作權", "terms/"), ("著作權聲明", "terms/#ip"), ("免責聲明", "disclaimer/"),
         ("防詐騙聲明", "anti-fraud/"), ("資料來源與更新時間", "sources/")]
 
@@ -66,6 +73,8 @@ def page(path, title, desc, body, current=None, ld=None, og_type="website"):
     crumbs = [{"@type": "ListItem", "position": 1, "name": "首頁", "item": BASE}]
     if path.startswith("articles/") and path != "articles/":
         crumbs.append({"@type": "ListItem", "position": 2, "name": "專欄", "item": BASE + "articles/"})
+    if path.startswith("concert/") and path != "concert/":
+        crumbs.append({"@type": "ListItem", "position": 2, "name": "演唱會一覽", "item": BASE + "concert/"})
     crumbs.append({"@type": "ListItem", "position": len(crumbs) + 1, "name": title, "item": url})
     graph = [{"@type": "BreadcrumbList", "itemListElement": crumbs}] + (ld or [])
     ldjson = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
@@ -393,7 +402,7 @@ STATUS = {"upcoming": "即將開賣", "onsale": "已開賣", "soldout": "完售�
 rows = []
 for c in concerts:
     srclink = f'<a href="{html.escape(c["sourceUrl"])}" target="_blank" rel="noopener">{html.escape(c["source"])}</a>' if c["sourceUrl"] else html.escape(c["source"])
-    rows.append(f'<tr><td><a href="../#concert-{c["id"]}">{html.escape(c["artist"])}</a></td><td>{html.escape(c["city"])}・{html.escape(c["venue"])}</td><td>{html.escape(c["platform"])}</td><td>{STATUS.get(c["status"], c["status"])}</td><td>{srclink}</td></tr>')
+    rows.append(f'<tr><td><a href="../concert/{c["id"]}/">{html.escape(c["artist"])}</a></td><td>{html.escape(c["city"])}・{html.escape(c["venue"])}</td><td>{html.escape(c["platform"])}</td><td>{STATUS.get(c["status"], c["status"])}</td><td>{srclink}</td></tr>')
 page("sources/", "資料來源與更新時間", "演唱會搶票日曆提醒的資料來源、更新時間、整理原則與錯誤回報方式。", f"""
 <h1>資料來源與更新時間</h1>
 <p class="meta">資料最後更新：<b>{UPDATED}</b>（台灣時間）· 收錄 {n} 場</p>
@@ -426,6 +435,130 @@ page("sources/", "資料來源與更新時間", "演唱會搶票日曆提醒的�
 <ol><li>場次（藝人與城市）</li><li>錯誤的欄位與正確內容</li><li>官方公告連結</li></ol>
 <p>本站核對官方公告後更新，並修改更新日期。</p>
 """, current="sources/")
+
+# ---------- 單場獨立頁 concert/<id>/ 與 演唱會一覽 concert/ ----------
+from datetime import datetime, timezone
+
+E = html.escape
+NOW = datetime.now(timezone.utc)
+WEEK = "一二三四五六日"
+
+
+def parse_iso(v):
+    return datetime.fromisoformat(v) if v else None
+
+
+def status_info(c):
+    """與首頁 statusInfo() 相同邏輯，於產生頁面當下判斷。"""
+    if c["status"] == "cancelled":
+        return "cancelled", "已取消"
+    if c["status"] == "soldout":
+        return "soldout", c["statusLabel"] or "完售／待釋票"
+    if c["status"] == "partial":
+        return "partial", "部分售完／待釋票"
+    if c["status"] == "tba" or not c["saleISO"]:
+        return "tba", "尚未公布"
+    if parse_iso(c["saleISO"]) > NOW:
+        return "upcoming", "即將開賣"
+    return "onsale", "已開賣"
+
+
+AVAIL = {"onsale": "InStock", "partial": "LimitedAvailability", "soldout": "SoldOut", "upcoming": "PreOrder"}
+
+
+def event_ld(c, key):
+    url = BASE + "concert/" + c["id"] + "/"
+    ev = {"@type": "MusicEvent", "@id": url + "#event", "name": c["title"], "url": url,
+          "startDate": c["showISO"],
+          "eventStatus": "https://schema.org/" + ("EventCancelled" if key == "cancelled" else "EventScheduled"),
+          "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+          "location": {"@type": "Place", "name": c["venue"],
+                       "address": {"@type": "PostalAddress", "addressLocality": c["city"], "addressCountry": "TW"}},
+          "performer": {"@type": "MusicGroup", "name": c["artist"]},  # MusicGroup 也可指個人音樂人
+          "image": [BASE + "assets/og.jpg"],
+          "description": f'{c["artist"]}｜{c["dateLabel"]}｜{c["venue"]}。售票：{c["saleLabel"]}。票價：{c["price"]}。'}
+    if key != "cancelled" and c["url"] and c["minPrice"]:
+        offer = {"@type": "AggregateOffer", "url": c["url"], "priceCurrency": "TWD", "lowPrice": c["minPrice"]}
+        # 「即將開賣」但時間已過、尚無官方結果時（key 會是 onsale 而原始 status 為 upcoming），不標庫存狀態
+        if key in AVAIL and not (c["status"] == "upcoming" and key == "onsale"):
+            offer["availability"] = "https://schema.org/" + AVAIL[key]
+        if c["saleISO"]:
+            offer["validFrom"] = c["saleISO"]
+        ev["offers"] = offer
+    return ev
+
+
+def show_month(c):
+    d = parse_iso(c["showISO"])
+    return f"{d.year}/{d.month:02d}" if d else "日期未定"
+
+
+def concert_row(c, up):
+    key, label = status_info(c)
+    return (f'<tr><td><a href="{up}concert/{c["id"]}/"><b>{E(c["artist"])}</b></a><br>'
+            f'<span class="meta">{E(c["dateLabel"])}</span></td><td>{E(c["city"])}・{E(c["venue"])}</td>'
+            f'<td>{E(c["saleLabel"])}</td><td><span class="badge {key}">{E(label)}</span></td></tr>')
+
+
+ordered = sorted(concerts, key=lambda c: c["showISO"] or "9999")
+for c in ordered:
+    key, label = status_info(c)
+    d = parse_iso(c["showISO"])
+    yr = f"{d.year} " if d else ""
+    title = f'{c["artist"]} {yr}{c["venue"]}演唱會：開賣時間、票價與售票平台'
+    desc = (f'{c["artist"]}《{c["title"]}》{c["dateLabel"]}在{c["city"]}{c["venue"]}。'
+            f'售票：{c["saleLabel"]}；票價 {c["price"]}；售票平台 {c["platform"]}。資料更新 {UPDATED}。')
+    buy = (f'<a class="btn" href="{E(c["url"])}" target="_blank" rel="noopener">前往官方售票頁（{E(c["platform"])}）</a>'
+           if c["url"] else '<a class="btn" aria-disabled="true">官方售票頁尚未公布</a>')
+    if key == "cancelled" and c["url"]:
+        buy = f'<a class="btn" href="{E(c["url"])}" target="_blank" rel="noopener">查看官方取消／退票公告</a>'
+    release = (f'<tr><th>釋票</th><td>{E(c["releaseLabel"])}</td></tr>' if c["releaseLabel"] else "")
+    src = (f'<a href="{E(c["sourceUrl"])}" target="_blank" rel="noopener">{E(c["source"])}</a>'
+           if c["sourceUrl"] else E(c["source"]))
+    same_city = [x for x in ordered if x["city"] == c["city"] and x["id"] != c["id"] and x["status"] != "cancelled"][:6]
+    related = ("".join(f'<li><a href="../{x["id"]}/">{E(x["artist"])}</a>　<span class="meta">{E(x["dateLabel"])}・{E(x["venue"])}</span></li>'
+                       for x in same_city))
+    related_html = f'<h2>{E(c["city"])}其他場次</h2><ul>{related}</ul>' if related else ""
+    body = f"""
+<p class="meta"><a href="../">演唱會一覽</a> › {E(c["artist"])}</p>
+<h1>{E(c["artist"])}｜{E(c["title"])}</h1>
+<p><span class="badge {key}">{E(label)}</span>　<span class="meta">狀態以 {UPDATED} 資料判斷，實際票況以官方售票頁為準。</span></p>
+<div class="table-wrap"><table class="kv"><tbody>
+<tr><th>演出時間</th><td>{E(c["dateLabel"])}</td></tr>
+<tr><th>場館</th><td>{E(c["venue"])}（{E(c["city"])}）</td></tr>
+<tr><th>售票時間</th><td>{E(c["saleLabel"])}</td></tr>{release}
+<tr><th>票價</th><td>{E(c["price"])}</td></tr>
+<tr><th>售票平台</th><td>{E(c["platform"])}</td></tr>
+<tr><th>注意事項</th><td>{E(c["note"])}</td></tr>
+<tr><th>資料來源</th><td>{src}（資料更新 {UPDATED}）</td></tr>
+</tbody></table></div>
+<div class="actions">{buy}
+<a class="btn ghost" href="../../?concert={c["id"]}">追蹤並設定開賣提醒</a>
+<a class="btn ghost" href="webcal://t.letsfei.com/calendar.ics">訂閱開賣日曆</a>
+<a class="btn ghost" href="../../#venues">{E(c["city"])}場館住宿</a></div>
+<div class="box warn"><b>只在官方售票平台購票。</b>本站不賣票、不代購，也不會私訊要你付款；看到低價轉售、代搶或要求先匯款，請先看<a href="../../anti-fraud/">防詐騙聲明</a>。</div>
+{related_html}
+<p class="meta">本頁為公開資訊整理，非售票單位，內容以主辦單位與官方售票平台公告為準。另見<a href="../../disclaimer/">免責聲明</a>。</p>
+"""
+    page(f'concert/{c["id"]}/', title, desc, body, current="concert/", ld=[event_ld(c, key)] if c["showISO"] else [])
+
+groups = {}
+for c in ordered:
+    groups.setdefault(show_month(c), []).append(c)
+blocks = []
+for m, items in groups.items():
+    head = f'{m[:4]} 年 {int(m[5:])} 月演出' if m != "日期未定" else "日期未定"
+    blocks.append(f'<h2>{head}</h2><div class="table-wrap"><table><thead><tr><th>藝人・演出</th><th>城市・場館</th><th>售票</th><th>狀態</th></tr></thead><tbody>'
+                  + "".join(concert_row(c, "../") for c in items) + "</tbody></table></div>")
+page("concert/", "台灣演唱會一覽：開賣時間、票價與售票平台",
+     f"依演出月份整理台灣演唱會的開賣時間、票價與官方售票平台，共 {len(concerts)} 場，資料更新 {UPDATED}。", f"""
+<h1>台灣演唱會一覽</h1>
+<p class="lead">依演出月份排列，共 {len(concerts)} 場。點藝人名稱看單場的開賣時間、票價、售票平台與資料來源。</p>
+<p class="meta">資料更新 {UPDATED}・狀態以更新當下判斷，票況以官方售票頁為準。想要倒數與日曆提醒，請回<a href="../">首頁</a>追蹤。</p>
+{''.join(blocks)}
+""", current="concert/",
+     ld=[{"@type": "ItemList", "name": "台灣演唱會一覽", "itemListElement": [
+         {"@type": "ListItem", "position": i + 1, "url": BASE + "concert/" + c["id"] + "/"} for i, c in enumerate(ordered)]}])
 
 os.makedirs(os.path.join(ROOT, "assets"), exist_ok=True)
 open(os.path.join(ROOT, "assets", "pages.css"), "w", encoding="utf-8").write(CSS)
