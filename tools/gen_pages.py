@@ -95,7 +95,10 @@ def page(path, title, desc, body, current=None, ld=None, og_type="website"):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="{url}">
 <script type="application/ld+json">{ldjson}</script>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" sizes="32x32" href="{up}assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="{up}assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="{up}manifest.webmanifest">
+<meta name="theme-color" content="#0d1020">
 <link rel="stylesheet" href="{up}assets/pages.css">
 </head>
 <body>
@@ -105,6 +108,7 @@ def page(path, title, desc, body, current=None, ld=None, og_type="website"):
 </div></main>
 <footer><div class="wrap"><nav aria-label="頁尾導覽">{foot}</nav>
 <p>{SITE} · 資料更新 {UPDATED} · 本站為資訊整理服務，非售票單位；只連官方售票平台，嚴禁搶票機器人與黃牛媒合。</p></div></footer>
+<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("/sw.js").catch(function(){{}});</script>
 </body>
 </html>
 """
@@ -165,6 +169,14 @@ page("guide/", "使用手冊", "演唱會搶票日曆提醒的完整操作說明
 <li><b>Outlook 或其他日曆</b>：按「複製訂閱網址」，在日曆 App 選「從網址訂閱／加入網際網路行事曆」貼上。</li>
 </ul>
 <p>訂閱日曆收錄本站<b>所有</b>已公布開賣時間的場次（含釋票），不限於你追蹤的場次；日曆 App 通常每幾小時到一天同步一次，開賣前仍建議回官方頁確認。</p>
+
+<h3 id="install">加到手機主畫面（像 App 一樣使用）</h3>
+<ul>
+<li><b>iPhone／iPad</b>：用 Safari 開啟本站 → 點下方「分享」按鈕 → 選「加入主畫面」。</li>
+<li><b>Android</b>：用 Chrome 開啟，在「我的追蹤」頁按「加到主畫面」，或從瀏覽器選單選「安裝應用程式」。</li>
+<li><b>電腦</b>：Chrome／Edge 網址列右側的「安裝」圖示。</li>
+</ul>
+<p>加到主畫面後會以全螢幕開啟，離線時也能看最近瀏覽過的頁面；不過開賣時間可能異動，<b>開賣前請連網重新整理</b>，並以官方售票頁為準。你的追蹤與提醒設定仍只存在這台裝置。</p>
 
 <h2 id="calendar">4. 月曆檢視</h2>
 <p>「月曆」頁從本月起，把資料中所有開賣、釋票與演出日畫成月曆：<b>橘色是開賣／釋票日，紫色是演出日</b>。點任一事件會跳回首頁並打開該場詳情。已取消的場次不會出現在月曆上。</p>

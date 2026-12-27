@@ -22,7 +22,14 @@
 <meta name="twitter:title" content="演唱會搶票日曆提醒">
 <meta name="twitter:description" content="台灣演唱會售票時間、倒數提醒、場館交通與住宿整理。">
 <meta name="twitter:image" content="https://t.letsfei.com/assets/og.jpg">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1020">
+<meta name="apple-mobile-web-app-title" content="搶票日曆">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- LD:BEGIN（由 tools/build_seo.js 產生，請勿手改） -->
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://t.letsfei.com/#website","name":"演唱會搶票日曆提醒","url":"https://t.letsfei.com/","inLanguage":"zh-TW","description":"台灣演唱會售票時間、倒數提醒與官方購票連結整理"},{"@type":"ItemList","name":"台灣演唱會開賣時間","dateModified":"2026-12-27","itemListElement":[{"@type":"ListItem","position":1,"url":"https://t.letsfei.com/concert/nct127-taipei/"},{"@type":"ListItem","position":2,"url":"https://t.letsfei.com/concert/jxj-taipei/"},{"@type":"ListItem","position":3,"url":"https://t.letsfei.com/concert/boynextdoor-linkou/"},{"@type":"ListItem","position":4,"url":"https://t.letsfei.com/concert/yoasobi-taipei/"},{"@type":"ListItem","position":5,"url":"https://t.letsfei.com/concert/accusefive-kaohsiung/"},{"@type":"ListItem","position":6,"url":"https://t.letsfei.com/concert/grasshopper-taipei/"},{"@type":"ListItem","position":7,"url":"https://t.letsfei.com/concert/jolin-taipei/"},{"@type":"ListItem","position":8,"url":"https://t.letsfei.com/concert/nctwish-kaohsiung/"},{"@type":"ListItem","position":9,"url":"https://t.letsfei.com/concert/maroon5-kaohsiung/"},{"@type":"ListItem","position":10,"url":"https://t.letsfei.com/concert/westlife-kaohsiung/"},{"@type":"ListItem","position":11,"url":"https://t.letsfei.com/concert/taemin-taipei/"},{"@type":"ListItem","position":12,"url":"https://t.letsfei.com/concert/iu-kaohsiung/"},{"@type":"ListItem","position":13,"url":"https://t.letsfei.com/concert/5566-taipei/"},{"@type":"ListItem","position":14,"url":"https://t.letsfei.com/concert/nexz-taipei/"},{"@type":"ListItem","position":15,"url":"https://t.letsfei.com/concert/hyukoh-taipei/"},{"@type":"ListItem","position":16,"url":"https://t.letsfei.com/concert/bigbang-kaohsiung/"},{"@type":"ListItem","position":17,"url":"https://t.letsfei.com/concert/icyball-kaohsiung/"},{"@type":"ListItem","position":18,"url":"https://t.letsfei.com/concert/zhouhui-kaohsiung/"},{"@type":"ListItem","position":19,"url":"https://t.letsfei.com/concert/jypark-taipei/"},{"@type":"ListItem","position":20,"url":"https://t.letsfei.com/concert/damienrice-taipei/"},{"@type":"ListItem","position":21,"url":"https://t.letsfei.com/concert/txt-kaohsiung/"},{"@type":"ListItem","position":22,"url":"https://t.letsfei.com/concert/glay-taipei/"},{"@type":"ListItem","position":23,"url":"https://t.letsfei.com/concert/larc-taipei/"},{"@type":"ListItem","position":24,"url":"https://t.letsfei.com/concert/onepiece-taipei/"},{"@type":"ListItem","position":25,"url":"https://t.letsfei.com/concert/mj116-taipei/"},{"@type":"ListItem","position":26,"url":"https://t.letsfei.com/concert/wooyoung-taipei/"},{"@type":"ListItem","position":27,"url":"https://t.letsfei.com/concert/taeyeon-taipei/"},{"@type":"ListItem","position":28,"url":"https://t.letsfei.com/concert/ayue-taipei/"},{"@type":"ListItem","position":29,"url":"https://t.letsfei.com/concert/iu-taipei/"},{"@type":"ListItem","position":30,"url":"https://t.letsfei.com/concert/ffxiv-taipei/"},{"@type":"ListItem","position":31,"url":"https://t.letsfei.com/concert/lala-taipei/"},{"@type":"ListItem","position":32,"url":"https://t.letsfei.com/concert/brunomars-kaohsiung/"},{"@type":"ListItem","position":33,"url":"https://t.letsfei.com/concert/torikelly-taipei/"}]}]}</script>
 <!-- LD:END -->
@@ -253,6 +260,10 @@ section{padding:26px 0 40px}
 <a class="btn" id="subGoogle" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Ft.letsfei.com%2Fcalendar.ics" target="_blank" rel="noopener">訂閱（Google 日曆）</a>
 <button class="btn" id="subCopy">複製訂閱網址</button>
 </div>
+<h3 style="margin-top:22px" id="install">加到手機主畫面</h3>
+<p style="color:var(--muted);margin:0" id="installText">像 App 一樣從主畫面開啟，離線時也能看最近瀏覽過的場次（開賣前仍請連網確認最新資訊）。</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="installBtn" hidden>加到主畫面</button></div>
+<p style="color:var(--muted);margin:8px 0 0" id="installHint" hidden></p>
 <h3 style="margin-top:22px">釋票／加場異動提醒</h3>
 <p style="color:var(--muted);margin:0">完售、部分售完或尚未公布的追蹤場次，下載 .ics 時一併加入「回官方頁檢查釋票／加場」提醒（不保證釋票時間，以官方公告為準）。</p>
 <div class="remind-grid"><button class="chip" id="changeRemindChip" aria-pressed="false">異動檢查提醒</button></div>
@@ -789,6 +800,18 @@ var searchTimer=null;
 $(id).addEventListener("input",function(){renderConcerts(); clearTimeout(searchTimer); searchTimer=setTimeout(function(){trackEvent("search_filter",{field:id,has_query:!!($("heroQ").value||$("q").value).trim(),city:$("cityFilter").value,status:$("statusFilter").value});},800);});
 $(id).addEventListener("change",function(){renderConcerts(); trackEvent("search_filter",{field:id,city:$("cityFilter").value,status:$("statusFilter").value,sort:$("sortBy").value});});
 });
+(function pwa(){
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){ navigator.serviceWorker.register("/sw.js").catch(function(){}); }
+var standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+var hint=$("installHint"), btn=$("installBtn"), deferred=null;
+if(standalone){ hint.hidden=false; hint.textContent="已加到主畫面，正在以 App 模式使用。"; return; }
+var ua=navigator.userAgent, ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+if(ios){ hint.hidden=false; hint.innerHTML="iPhone／iPad：用 Safari 開啟本站，點下方「分享」按鈕 → 選「<b>加入主畫面</b>」。"; }
+else { hint.hidden=false; hint.textContent="Android／電腦 Chrome：可在瀏覽器選單選「安裝應用程式」或「加到主畫面」。"; }
+window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferred=e; btn.hidden=false; });
+btn.onclick=function(){ if(!deferred) return; deferred.prompt(); deferred.userChoice.then(function(r){ trackEvent("pwa_install_prompt",{outcome:r.outcome}); if(r.outcome==="accepted"){btn.hidden=true; toast("已加到主畫面");} deferred=null; }); };
+window.addEventListener("appinstalled",function(){ btn.hidden=true; trackEvent("pwa_installed",{}); });
+})();
 var SUB_URL="https://t.letsfei.com/calendar.ics";
 $("subCopy").onclick=function(){
 var done=function(){toast("已複製訂閱網址");};

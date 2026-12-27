@@ -22,3 +22,10 @@
 3. 一起提交 `index.html`、各子頁面（含 `concert/` 單場頁）、`calendar.ics`、`sitemap.xml` 與 `robots.txt`。
 
 訂閱網址：`webcal://t.letsfei.com/calendar.ics`（日曆 App 約每 6 小時同步一次）。
+
+## PWA（加到主畫面）
+
+- `manifest.webmanifest`：App 名稱、圖示、捷徑。
+- `sw.js`：離線快取。網頁與 `calendar.ics` 採「網路優先」，靜態檔採「快取優先、背景更新」。
+- 圖示由 `python3 tools/make_icons.py` 產生到 `assets/icons/`。
+- 修改 `sw.js` 的快取清單或策略時，請調高檔案開頭的 `VERSION`。
