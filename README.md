@@ -7,3 +7,17 @@
 - 資料更新：2026/12/15
 
 售票資訊以主辦單位與官方售票平台公告為準。
+
+## 更新演出資料的流程
+
+1. 修改 `index.html` 裡的 `CONCERTS` 與 `UPDATED`。
+2. 重新產生子頁面與訂閱日曆：
+
+   ```bash
+   python3 tools/gen_pages.py
+   python3 tools/build_calendar.py
+   ```
+
+3. 一起提交 `index.html`、各子頁面與 `calendar.ics`。
+
+訂閱網址：`webcal://t.letsfei.com/calendar.ics`（日曆 App 約每 6 小時同步一次）。

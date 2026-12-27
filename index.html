@@ -244,6 +244,13 @@ section{padding:26px 0 40px}
 <button class="btn" id="exportBtn">匯出我的資料</button>
 <button class="btn" id="clearBtn">刪除本機資料</button>
 </div>
+<h3 style="margin-top:22px;scroll-margin-top:80px" id="subscribe">訂閱開賣日曆（自動更新）</h3>
+<p style="color:var(--muted);margin:0">訂閱一次，本站更新場次後日曆會自動同步；收錄所有已公布的開賣與釋票時間。<a href="guide/#subscribe">設定說明</a></p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+<a class="btn primary" id="subApple" href="webcal://t.letsfei.com/calendar.ics">訂閱（Apple 行事曆）</a>
+<a class="btn" id="subGoogle" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Ft.letsfei.com%2Fcalendar.ics" target="_blank" rel="noopener">訂閱（Google 日曆）</a>
+<button class="btn" id="subCopy">複製訂閱網址</button>
+</div>
 <h3 style="margin-top:22px">釋票／加場異動提醒</h3>
 <p style="color:var(--muted);margin:0">完售、部分售完或尚未公布的追蹤場次，下載 .ics 時一併加入「回官方頁檢查釋票／加場」提醒（不保證釋票時間，以官方公告為準）。</p>
 <div class="remind-grid"><button class="chip" id="changeRemindChip" aria-pressed="false">異動檢查提醒</button></div>
@@ -316,7 +323,7 @@ section{padding:26px 0 40px}
 
 <section id="faq" class="view" data-view="guides"><div class="wrap">
 <h2>常見問題 FAQ</h2>
-<details><summary>提醒會自動推播到手機嗎？</summary><p>本站不需登入，提醒透過下載的 .ics 日曆檔運作：加入手機或電腦日曆後，系統會在你選的時間（前 1 天／前 1 小時／前 10 分鐘／開賣當下）提醒你。</p></details>
+<details><summary>提醒會自動推播到手機嗎？</summary><p>本站不需登入，提醒透過 .ics 日曆檔或「訂閱開賣日曆」運作：加入手機或電腦日曆後，系統會在你選的時間（前 1 天／前 1 小時／前 10 分鐘／開賣當下）提醒你。</p></details>
 <details><summary>已開賣和未開賣的按鈕有什麼不同？</summary><p>已開賣顯示「前往購票」，直接連到官方售票頁；未開賣顯示「查看售票詳情」，先看官方頁的售票階段、票價與規則；完售場次標示「完售／待釋票」，仍可回官方頁留意釋票。</p></details>
 <details><summary>票價與時間準確嗎？</summary><p>本站整理自主辦與售票平台公開資訊並標示來源與更新時間，但售票資訊可能異動，一切以官方公告與售票頁當下顯示為準。</p></details>
 <details><summary>可以幫忙搶票或媒合讓票嗎？</summary><p>不行。本站嚴禁搶票機器人與黃牛媒合，只提供資訊整理、倒數提醒與官方連結。</p></details>
@@ -774,6 +781,13 @@ var searchTimer=null;
 $(id).addEventListener("input",function(){renderConcerts(); clearTimeout(searchTimer); searchTimer=setTimeout(function(){trackEvent("search_filter",{field:id,has_query:!!($("heroQ").value||$("q").value).trim(),city:$("cityFilter").value,status:$("statusFilter").value});},800);});
 $(id).addEventListener("change",function(){renderConcerts(); trackEvent("search_filter",{field:id,city:$("cityFilter").value,status:$("statusFilter").value,sort:$("sortBy").value});});
 });
+var SUB_URL="https://t.letsfei.com/calendar.ics";
+$("subCopy").onclick=function(){
+var done=function(){toast("已複製訂閱網址");};
+if(navigator.clipboard){navigator.clipboard.writeText(SUB_URL).then(done,function(){prompt("請複製訂閱網址",SUB_URL);});}else{prompt("請複製訂閱網址",SUB_URL);}
+trackEvent("calendar_subscribe",{via:"copy"});};
+$("subApple").onclick=function(){trackEvent("calendar_subscribe",{via:"apple"});};
+$("subGoogle").onclick=function(){trackEvent("calendar_subscribe",{via:"google"});};
 $("icsBtn").onclick=function(){
 var list=CONCERTS.filter(function(c){return state.follows.indexOf(c.id)>=0 && c.saleISO && c.status!=="cancelled";});
 if(!list.length){toast("先追蹤一場已公布開賣時間的演唱會");return;}
@@ -893,6 +907,11 @@ $("waitClear").onclick=function(){ state.waitEmail=""; saveState(); $("waitEmail
 renderChangeChip(); renderWait(); renderStale(); renderMonthOptions();
 renderVenues(); renderReminders(); renderWeek(); renderCalendar(); renderChecks(); renderConcerts(); initBudget(); renderNext();
 setInterval(renderNext,1000);
+(function openViewFromHash(){
+var h=location.hash.slice(1);
+if(h==="subscribe"||["calendar","my","venues"].indexOf(h)>=0){ showView(h==="subscribe"?"my":h);
+ if(h==="subscribe") setTimeout(function(){var el=$("subscribe"); if(el) el.scrollIntoView({block:"start"});},50);}
+})();
 (function locateFromUrl(){
 var params=new URLSearchParams(location.search);
 var id=params.get("concert") || (location.hash.indexOf("#concert-")===0?location.hash.slice(9):"");
