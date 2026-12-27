@@ -25,7 +25,10 @@ if (!re.test(html)) throw new Error("找不到 JSON-LD 插入位置");
 html = html.replace(re, block);
 fs.writeFileSync(file, html);
 
-const pages = ["", "concert/", ...ordered.map(c => "concert/" + c.id + "/"), "guide/", "articles/", "articles/weekly-sales-2026-12-27/", "articles/concert-ticket-reminder/", "sources/", "privacy/", "terms/", "disclaimer/", "anti-fraud/"];
+const articleDirs = fs.readdirSync(path.join(ROOT, "articles"), { withFileTypes: true })
+  .filter(d => d.isDirectory()).map(d => "articles/" + d.name + "/");
+const pages = ["", "concert/", ...ordered.map(c => "concert/" + c.id + "/"), "guide/", "articles/", ...articleDirs,
+  "sources/", "privacy/", "terms/", "disclaimer/", "anti-fraud/"];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   pages.filter(p => fs.existsSync(path.join(ROOT, p, "index.html")))
     .map(p => `  <url><loc>${BASE}${p}</loc><lastmod>${isoDate}</lastmod></url>`).join("\n") + "\n</urlset>\n";

@@ -23,6 +23,10 @@
 
 訂閱網址：`webcal://t.letsfei.com/calendar.ics`（日曆 App 約每 6 小時同步一次）。
 
+## 每週開賣總覽
+
+流程見 [WEEKLY.md](WEEKLY.md)：`python3 tools/weekly.py` 產生草稿 → 改寫 TODO → `draft: false` → 重跑產生器。
+
 ## PWA（加到主畫面）
 
 - `manifest.webmanifest`：App 名稱、圖示、捷徑。

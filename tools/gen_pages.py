@@ -260,53 +260,6 @@ page("articles/concert-ticket-reminder/", "搶票只差一分鐘？我把台灣�
           "publisher": {"@type": "Organization", "name": SITE, "url": BASE}}])
 
 
-weekly = """
-<p class="meta"><a href="../">專欄</a> › 本週開賣總覽</p>
-<h1>本週開賣總覽（12/27～1/16）：太妍、5566 今天中午開搶，徐佳瑩、頑童 1 月接力</h1>
-<p class="meta">2026/12/27 · 開賣總覽 · 資料截至 2026/12/27 上午</p>
-
-<p class="lead">今天中午 12 點有兩檔同時開賣，接著 1 月還有徐佳瑩與頑童的優先購。以下依時間排好，附上每場的官方售票連結與要先準備的事。</p>
-
-<h2>今天 12/27（日）12:00：兩檔同時開賣</h2>
-<p><b><a href="../../concert/taeyeon-taipei/">太妍 TAEYEON《F.L.Y.》</a></b>：2027/4/3（六）18:00 台北大巨蛋，拓元全面開賣，票價 NT$3,880–6,680。每人每場限購 4 張；主辦提醒特B1、特B2 區有部分視線遮蔽，選位前先看座位圖。</p>
-<p><b><a href="../../concert/5566-taipei/">5566《NEVER DIE 永不落幕》</a></b>：2027/2/20（六）17:56 台北小巨蛋，KKTIX 與全家 FamiPort 同步開賣，票價 NT$756–5,566，每筆訂單限購 4 張。KKTIX 要先完成手機與 Email 驗證；FamiPort 由系統配位、限付現金。</p>
-<p>兩檔撞在同一分鐘、又在不同平台，如果兩場都想去，建議和朋友分工，一人負責一個平台。</p>
-
-<h2>1/4～1/9：徐佳瑩開賣、頑童先填問卷</h2>
-<p><b><a href="../../concert/lala-taipei/">徐佳瑩「人為什麼要唱歌」</a></b>：2027/4/24–25 台北小巨蛋。台新卡友 1/8（五）18:00 優先購，1/9（六）ibon 一般開賣，確切時間與票價還沒公布，公布後本站會補上倒數。</p>
-<p>想搶頑童本色會員優先購的人，要在 <b>1/4～1/8</b> 到本色官網填寫優先購票確認問卷，沒填就排不進優先購。</p>
-
-<h2>1/15～1/16：頑童 MJ116 首登大巨蛋</h2>
-<p><b><a href="../../concert/mj116-taipei/">頑童 MJ116 OGS 大巨蛋演唱會</a></b>：2027/3/20–21。台新 Richart 卡友 1/15（五）12:00–18:00 優先購，本色會員 1/16（六）11:00 與 13:30 分兩梯。票價、實名制與一般開賣時間都還沒公布。</p>
-
-<h2>開賣前 10 分鐘檢查</h2>
-<ul>
-<li>售票平台帳號已登入，手機與 Email 驗證完成。</li>
-<li>實名制場次的同行者姓名、證件資料先備好。</li>
-<li>信用卡額度與簡訊驗證碼收得到。</li>
-<li>只從官方頁面購票，私訊代搶、要求先匯款的一律不理（見<a href="../../anti-fraud/">防詐騙聲明</a>）。</li>
-</ul>
-<p>想要每次開賣前自動跳提醒，可以在首頁「我的追蹤」<a href="../../#subscribe">訂閱開賣日曆</a>，之後場次更新會自動同步到手機日曆。</p>
-
-<p class="meta" style="margin-top:20px">資料來源：太妍——遠雄創藝公告（<a href="https://news.tvbs.com.tw/entertainment/jk-pop/4052922" target="_blank" rel="noopener">TVBS 整理</a>）；5566——<a href="https://www.nownews.com/news/6903497" target="_blank" rel="noopener">NOWnews 2026/12/27</a>；徐佳瑩——<a href="https://n.yam.com/Article/20261221153052" target="_blank" rel="noopener">品傳媒（蕃新聞轉載）2026/12/21</a>、<a href="https://life.tw/entertainment/concerts" target="_blank" rel="noopener">LIFE 生活網</a>；頑童——<a href="https://ctinews.com/news/items/pRnYPRlExY" target="_blank" rel="noopener">中天新聞網 2026/12/16</a>。本文為公開資訊整理，本站非售票單位，開賣時間與票價以主辦及官方售票平台公告為準。</p>
-"""
-page("articles/weekly-sales-2026-12-27/", "本週開賣總覽（12/27～1/16）：太妍、5566 今天開搶，徐佳瑩、頑童 1 月接力",
-     "12/27 中午太妍大巨蛋、5566 小巨蛋同時開賣；1/8 徐佳瑩台新卡友優先購、1/9 ibon 開賣；1/15 頑童 MJ116 大巨蛋優先購。整理時間、票價、平台與搶票前檢查。",
-     weekly, current="articles/", og_type="article",
-     ld=[{"@type": "Article", "headline": "本週開賣總覽（12/27～1/16）：太妍、5566 今天開搶，徐佳瑩、頑童 1 月接力",
-          "datePublished": "2026-12-27", "dateModified": "2026-12-27", "inLanguage": "zh-TW",
-          "image": BASE + "assets/og.jpg", "mainEntityOfPage": BASE + "articles/weekly-sales-2026-12-27/",
-          "author": {"@type": "Organization", "name": SITE, "url": BASE},
-          "publisher": {"@type": "Organization", "name": SITE, "url": BASE}}])
-
-page("articles/", "專欄", "演唱會搶票日曆提醒專欄：工具介紹、搶票準備、場館與跨縣市行程攻略。", """
-<h1>專欄</h1>
-<p class="lead">工具介紹、搶票準備與看演唱會的實用整理。</p>
-<div class="cards">
-<a class="post" href="weekly-sales-2026-12-27/"><b>本週開賣總覽（12/27～1/16）：太妍、5566 今天開搶，徐佳瑩、頑童 1 月接力</b><span>2026/12/27 · 開賣總覽</span><span>今天中午兩檔同時開賣，1 月徐佳瑩、頑童優先購接力，時間、票價、平台一次排好。</span></a>
-<a class="post" href="concert-ticket-reminder/"><b>搶票只差一分鐘？我把台灣演唱會開賣時間整理成一個提醒工具</b><span>2026/12/15 · 工具介紹</span><span>開賣時間散在各家平台，這個工具把倒數、日曆提醒和官方連結整理在同一頁。</span></a>
-</div>
-""", current="articles/")
 
 # ---------------- 隱私權政策 ----------------
 page("privacy/", "隱私權政策", "演唱會搶票日曆提醒的隱私權政策：本站不需註冊，個人設定只存於你的瀏覽器 localStorage。", """
@@ -612,6 +565,42 @@ page("concert/", "台灣演唱會一覽：開賣時間、票價與售票平台",
 """, current="concert/",
      ld=[{"@type": "ItemList", "name": "台灣演唱會一覽", "itemListElement": [
          {"@type": "ListItem", "position": i + 1, "url": BASE + "concert/" + c["id"] + "/"} for i, c in enumerate(ordered)]}])
+
+# ---------- 專欄：content/articles/*.html（開頭 <!--{json}--> 為文章資訊，draft:true 不發布） ----------
+ARTICLES = [{"slug": "concert-ticket-reminder", "title": "搶票只差一分鐘？我把台灣演唱會開賣時間整理成一個提醒工具",
+             "date": "2026-12-15", "category": "工具介紹",
+             "summary": "開賣時間散在各家平台，這個工具把倒數、日曆提醒和官方連結整理在同一頁。"}]
+_adir = os.path.join(ROOT, "content", "articles")
+for _fn in sorted(os.listdir(_adir)) if os.path.isdir(_adir) else []:
+    if not _fn.endswith(".html"):
+        continue
+    _raw = open(os.path.join(_adir, _fn), encoding="utf-8").read()
+    _m = re.match(r"<!--(.*?)-->\s*", _raw, re.S)
+    _meta = json.loads(_m.group(1))
+    if _meta.get("draft", True):
+        print("draft (not published):", _fn)
+        continue
+    _slug = _fn[:-5]
+    if "TODO" in _raw:
+        sys.exit(f"{_fn} 還有 TODO 未改寫，不能發布（改完或把 draft 設回 true）")
+    _meta["slug"] = _slug
+    ARTICLES.append(_meta)
+    page(f"articles/{_slug}/", _meta["title"], _meta["description"], _raw[_m.end():], current="articles/", og_type="article",
+         ld=[{"@type": "Article", "headline": _meta["title"], "description": _meta["description"],
+              "datePublished": _meta["date"], "dateModified": _meta.get("modified", _meta["date"]), "inLanguage": "zh-TW",
+              "image": BASE + "assets/og.jpg", "mainEntityOfPage": f"{BASE}articles/{_slug}/",
+              "author": {"@type": "Organization", "name": SITE, "url": BASE},
+              "publisher": {"@type": "Organization", "name": SITE, "url": BASE}}])
+
+_cards = "".join(
+    f'<a class="post" href="{a["slug"]}/"><b>{E(a["title"])}</b><span>{a["date"].replace("-", "/")} · {E(a["category"])}</span>'
+    f'<span>{E(a["summary"])}</span></a>\n' for a in sorted(ARTICLES, key=lambda a: a["date"], reverse=True))
+page("articles/", "專欄", "演唱會搶票日曆提醒專欄：每週開賣總覽、工具介紹、搶票準備、場館與跨縣市行程攻略。", f"""
+<h1>專欄</h1>
+<p class="lead">每週開賣總覽、工具介紹與看演唱會的實用整理。</p>
+<div class="cards">
+{_cards}</div>
+""", current="articles/")
 
 os.makedirs(os.path.join(ROOT, "assets"), exist_ok=True)
 open(os.path.join(ROOT, "assets", "pages.css"), "w", encoding="utf-8").write(CSS)
