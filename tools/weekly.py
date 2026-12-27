@@ -25,9 +25,10 @@ js = re.search(r"var CONCERTS = (\[[\s\S]*?\n\]);", src).group(1)
 C = json.loads(subprocess.run(["node", "-e", "process.stdout.write(JSON.stringify(" + js + "))"],
                               capture_output=True, text=True, check=True).stdout)
 
-start = datetime.fromisoformat(sys.argv[1]).replace(tzinfo=TW) if len(sys.argv) > 1 else \
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+start = datetime.fromisoformat(ARGS[0]).replace(tzinfo=TW) if ARGS else \
     datetime.now(TW).replace(hour=0, minute=0, second=0, microsecond=0)
-days = int(sys.argv[2]) if len(sys.argv) > 2 else 21
+days = int(ARGS[1]) if len(ARGS) > 1 else 21
 end = start + timedelta(days=days)
 E = lambda t: (t or "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 md = lambda d: f"{d.month}/{d.day}"
@@ -113,8 +114,11 @@ body = f"""<p class="meta"><a href="../">專欄</a> › 本週開賣總覽</p>
 <p class="meta" style="margin-top:20px">資料來源：{src_html}。本文為公開資訊整理，本站非售票單位，開賣時間與票價以主辦及官方售票平台公告為準。</p>
 """
 out = os.path.join(ROOT, "content", "articles", slug + ".html")
-if os.path.exists(out) and "--force" not in sys.argv:
-    sys.exit(f"{out} 已存在；要覆蓋請加 --force")
+if os.path.exists(out):
+    if '"draft": false' in open(out, encoding="utf-8").read():
+        sys.exit(f"{out} 是已發布文章，不會覆蓋；請改用其他起日")
+    if "--force" not in sys.argv:
+        sys.exit(f"{out} 草稿已存在；要覆蓋請加 --force")
 open(out, "w", encoding="utf-8").write("<!--" + json.dumps(meta, ensure_ascii=False, indent=1) + "-->\n" + body)
 
 url = f"{SITE_URL}articles/{slug}/"
